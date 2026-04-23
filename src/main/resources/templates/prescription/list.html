@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý Đơn Thuốc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+<h2>Danh sách Đơn Thuốc</h2>
+
+<div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+
+<div class="d-flex justify-content-between mb-3">
+    <a th:href="@{/prescriptions/new}" class="btn btn-primary">+ Thêm đơn mới</a>
+    <form th:action="@{/prescriptions}" method="get" class="d-flex">
+        <input type="text" name="searchCode" class="form-control me-2" placeholder="Nhập mã bệnh nhân...">
+        <button type="submit" class="btn btn-outline-success">Tìm kiếm</button>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+    <tr>
+        <th>ID</th>
+        <th>Mã BN</th>
+        <th>Ngày kê</th>
+        <th>Số lượng loại thuốc</th>
+        <th>Thao tác</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${prescriptions}">
+        <td th:text="${p.id}">1</td>
+        <td th:text="${p.patientCode}">BN001</td>
+        <td th:text="${p.createdDate}">2023-10-25</td>
+        <td th:text="${p.details.size()} + ' loại'">2 loại</td>
+        <td>
+            <button class="btn btn-sm btn-info">Xem chi tiết</button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

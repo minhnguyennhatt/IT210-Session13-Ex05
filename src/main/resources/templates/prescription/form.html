@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tạo Đơn Thuốc Mới</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+<h2 th:text="${prescription.id == null ? 'Tạo Đơn Thuốc Mới' : 'Cập Nhật Đơn Thuốc'}">Tạo Đơn Thuốc Mới</h2>
+
+<div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
+
+<form th:action="@{/prescriptions/save}" th:object="${prescription}" method="post">
+    <div class="mb-3">
+        <label for="patientCode" class="form-label">Mã Bệnh Nhân</label>
+        <input type="text" class="form-control" id="patientCode" th:field="*{patientCode}" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="createdDate" class="form-label">Ngày Kê</label>
+        <input type="date" class="form-control" id="createdDate" th:field="*{createdDate}" required>
+    </div>
+
+    <h4>Chi Tiết Thuốc</h4>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>Thuốc</th>
+            <th>Số Lượng</th>
+            <th>Liều Dùng</th>
+            <th>Ghi Chú</th>
+            <th>Thao Tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="detail, stat : *{details}">
+            <td>
+                <select class="form-select" th:field="*{details[__${stat.index}__].medicine}" required>
+                    <option value="">-- Chọn thuốc --</option>
+                    <option th:each="med : ${medicines}" 
+                            th:value="${med.id}" 
+                            th:text="${med.name + ' (' + med.code + ')'}"></option>
+                </select>
+            </td>
+            <td>
+                <input type="number" class="form-control" th:field="*{details[__${stat.index}__].quantity}" min="1" required>
+            </td>
+            <td>
+                <input type="text" class="form-control" th:field="*{details[__${stat.index}__].dosage}">
+            </td>
+            <td>
+                <input type="text" class="form-control" th:field="*{details[__${stat.index}__].notes}">
+            </td>
+            <td>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Xóa</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary mb-3" onclick="addRow()">+ Thêm Thuốc</button>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a th:href="@{/prescriptions}" class="btn btn-secondary">Hủy</a>
+    </div>
+</form>
+
+<script>
+    function addRow() {
+        const tbody = document.querySelector('tbody');
+        const rowCount = tbody.rows.length;
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select class="form-select" name="details[${rowCount}].medicine" required>
+                    <option value="">-- Chọn thuốc --</option>
+                    <option th:each="med : ${medicines}" 
+                            th:value="${med.id}" 
+                            th:text="${med.name + ' (' + med.code + ')'}"></option>
+                </select>
+            </td>
+            <td>
+                <input type="number" class="form-control" name="details[${rowCount}].quantity" min="1" required>
+            </td>
+            <td>
+                <input type="text" class="form-control" name="details[${rowCount}].dosage">
+            </td>
+            <td>
+                <input type="text" class="form-control" name="details[${rowCount}].notes">
+            </td>
+            <td>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Xóa</button>
+            </td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    function removeRow(button) {
+        const tbody = document.querySelector('tbody');
+        if (tbody.rows.length > 1) {
+            const row = button.closest('tr');
+            row.remove();
+        } else {
+            alert('Phải có ít nhất một chi tiết thuốc!');
+        }
+    }
+</script>
+</body>
+</html>
